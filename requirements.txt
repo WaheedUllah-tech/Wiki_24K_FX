@@ -1,0 +1,20 @@
+# Wiki_24K_FX - Core Dependencies
+# Install with: pip install -r requirements.txt
+
+# Web Framework & UI
+streamlit>=1.38.0
+
+# Local ML Inference
+tensorflow>=2.15.0
+numpy>=1.26.0
+
+# Image Processing
+pillow>=10.4.0
+
+# Data & Analysis
+pandas>=2.2.0
+plotly>=5.23.0
+
+# Utilities
+loguru>=0.7.2
+requests>=2.32.0
