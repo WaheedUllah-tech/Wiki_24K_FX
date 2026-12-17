@@ -11,6 +11,9 @@ numpy>=1.26.0
 # Image Processing
 pillow>=10.4.0
 
+# OCR - Offline Price Extraction from Chart Screenshots
+rapidocr-onnxruntime==1.2.3
+
 # Data & Analysis
 pandas>=2.2.0
 plotly>=5.23.0
