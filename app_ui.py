@@ -3,6 +3,7 @@ Streamlit UI for Wiki_24K_FX.
 
 Mobile-responsive dark theme trading dashboard with:
 - Local Keras model chart analyzer (upload/camera)
+- Offline OCR price extraction from chart screenshots (rapidocr-onnxruntime)
 - Signal history & logs (interactive table, Plotly charts, detail view)
 - JSON/CSV Exporter for MT5 Bridge
 """
@@ -14,6 +15,7 @@ import base64
 import io
 import json
 import os
+import re
 import time
 from datetime import datetime
 from pathlib import Path
@@ -815,6 +817,8 @@ def init_session_state():
         "logs_cache": [],
         "selected_log": None,
         "current_price": 0.0,
+        "ocr_price": None,
+        "ocr_engine": None,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -875,6 +879,130 @@ def get_model():
             st.session_state.model_metadata = metadata
             st.session_state.model_load_error = error
     return st.session_state.model, st.session_state.model_metadata, st.session_state.model_load_error
+
+
+# =====================================================================
+# OCR Engine (Cached) - rapidocr-onnxruntime
+# =====================================================================
+
+@st.cache_resource
+def get_ocr_engine():
+    """Initialize RapidOCR engine (offline, CPU, fast)."""
+    try:
+        from rapidocr_onnxruntime import RapidOCR
+        engine = RapidOCR()
+        logger.info("RapidOCR engine initialized successfully")
+        return engine, None
+    except ImportError:
+        error = "rapidocr-onnxruntime not installed. Run: pip install rapidocr-onnxruntime==1.2.3"
+        logger.error(error)
+        return None, error
+    except Exception as e:
+        error = f"Failed to initialize OCR engine: {e}"
+        logger.error(error)
+        return None, error
+
+
+def extract_live_price_from_chart(image: Image.Image, symbol: str) -> Optional[float]:
+    """
+    Extract current market price from chart screenshot using OCR.
+    
+    Strategy:
+    1. Crop the rightmost 15-20% of the image (price axis area)
+    2. Enhance contrast for price digits
+    3. Run OCR and extract numeric price values
+    4. Filter for valid price based on symbol's typical range
+    5. Return the most likely current price (rightmost/highest confidence)
+    """
+    ocr_engine, ocr_error = get_ocr_engine()
+    
+    if ocr_error or ocr_engine is None:
+        logger.warning(f"OCR unavailable: {ocr_error}")
+        return None
+    
+    try:
+        # Convert PIL to numpy array
+        img_array = np.array(image)
+        h, w = img_array.shape[:2]
+        
+        # Crop right-side price axis (rightmost 18% of width)
+        # This is where TradingView/MT5 charts display the price scale
+        crop_left = int(w * 0.82)
+        price_axis = img_array[:, crop_left:]
+        
+        # Enhance: convert to grayscale, increase contrast
+        if len(price_axis.shape) == 3:
+            gray = np.mean(price_axis, axis=2).astype(np.uint8)
+        else:
+            gray = price_axis
+        
+        # Normalize contrast
+        gray = cv2_equalize_hist(gray) if 'cv2' in globals() else gray
+        
+        # Run OCR on the price axis crop
+        # RapidOCR returns list of (box, text, confidence)
+        result, _ = ocr_engine(gray)
+        
+        if not result:
+            logger.debug("OCR found no text in price axis")
+            return None
+        
+        # Extract numeric values that look like prices
+        price_candidates = []
+        symbol_price_ranges = {
+            "XAUUSD": (1000, 5000),    # Gold ~$1000-$5000
+            "XAGUSD": (10, 50),        # Silver ~$10-$50
+            "EURUSD": (0.8, 1.5),      # EUR/USD
+            "GBPUSD": (1.0, 1.5),      # GBP/USD
+            "USDJPY": (80, 200),       # USD/JPY
+            "USDCAD": (1.0, 1.5),      # USD/CAD
+            "BTCUSD": (10000, 200000), # Bitcoin
+        }
+        
+        min_price, max_price = symbol_price_ranges.get(symbol, (0.01, 1000000))
+        
+        for box, text, conf in result:
+            # Clean text: keep only digits, dots, commas
+            cleaned = re.sub(r'[^0-9.,]', '', text)
+            if not cleaned:
+                continue
+            
+            # Handle comma as thousands separator
+            cleaned = cleaned.replace(',', '')
+            
+            try:
+                price_val = float(cleaned)
+                # Validate against symbol's expected range
+                if min_price <= price_val <= max_price and conf > 0.5:
+                    price_candidates.append((price_val, conf, box))
+            except ValueError:
+                continue
+        
+        if not price_candidates:
+            logger.debug("No valid price candidates found in OCR results")
+            return None
+        
+        # Sort by confidence (descending) and prefer rightmost (higher x-coord = current price)
+        price_candidates.sort(key=lambda x: (x[1], x[2][0][0] if x[2] else 0), reverse=True)
+        
+        best_price = price_candidates[0][0]
+        logger.info(f"OCR extracted price for {symbol}: {best_price} (conf: {price_candidates[0][1]:.2f})")
+        
+        return best_price
+        
+    except Exception as e:
+        logger.error(f"OCR price extraction failed: {e}")
+        return None
+
+
+def cv2_equalize_hist(gray: np.ndarray) -> np.ndarray:
+    """Simple histogram equalization without OpenCV dependency."""
+    # Simple contrast stretching
+    p2, p98 = np.percentile(gray, (2, 98))
+    if p98 > p2:
+        stretched = np.clip((gray - p2) * 255.0 / (p98 - p2), 0, 255).astype(np.uint8)
+        return stretched
+    return gray
 
 
 # =====================================================================
@@ -1370,9 +1498,19 @@ def render_sidebar():
             if error:
                 st.caption(error)
         
+        # OCR status
+        ocr_engine, ocr_error = get_ocr_engine()
+        if ocr_engine:
+            st.success("✅ OCR Engine Ready")
+        else:
+            st.warning("⚠️ OCR Unavailable")
+            if ocr_error:
+                st.caption(ocr_error)
+        
         # Current price display in sidebar
         if st.session_state.current_price > 0:
-            st.info(f"📊 Current Price: {st.session_state.current_price:.2f}")
+            src = " (OCR)" if st.session_state.ocr_price and abs(st.session_state.current_price - st.session_state.ocr_price) < 0.01 else ""
+            st.info(f"📊 Current Price{src}: {st.session_state.current_price:.2f}")
         
         return nav
 
@@ -1382,7 +1520,7 @@ def render_sidebar():
 # =====================================================================
 
 def tab_live_analyzer():
-    """Tab 1: Live Chart Analyzer with Local Model."""
+    """Tab 1: Live Chart Analyzer with Local Model + OCR Price Extraction."""
     model, metadata, error = get_model()
 
     # Show warning if model not loaded
@@ -1414,7 +1552,7 @@ def tab_live_analyzer():
             value=st.session_state.current_price,
             step=0.10,
             format="%.2f",
-            help="Enter current market price to calculate 1:3 R:R levels (0 = levels will be null)"
+            help="Enter current market price to calculate 1:3 R:R levels (0 = levels will be null). Auto-filled from OCR if chart uploaded."
         )
         # Update session state
         if current_price != st.session_state.current_price:
@@ -1458,6 +1596,23 @@ def tab_live_analyzer():
 
             # Image info
             st.caption(f"📐 {input_image.size[0]}×{input_image.size[1]} • {input_image.mode} • {len(image_to_bytes(input_image))/1024:.1f} KB")
+            
+            # OCR Price Extraction - Auto-run when image loaded
+            ocr_engine, ocr_error = get_ocr_engine()
+            if ocr_engine and not ocr_error:
+                with st.spinner("🔍 Extracting price from chart..."):
+                    ocr_price = extract_live_price_from_chart(input_image, symbol)
+                    if ocr_price:
+                        st.session_state.ocr_price = ocr_price
+                        # Auto-fill current_price if user hasn't manually entered one
+                        if st.session_state.current_price == 0.0:
+                            st.session_state.current_price = ocr_price
+                            st.success(f"✅ OCR detected price: {ocr_price:.2f}")
+                            st.rerun()
+                        else:
+                            st.info(f"🔍 OCR detected: {ocr_price:.2f} (using manual: {st.session_state.current_price:.2f})")
+                    else:
+                        st.warning("⚠️ OCR could not extract price from chart. Enter manually.")
 
     with col_right:
         st.markdown('<div class="card-title">📊 Analysis Output</div>', unsafe_allow_html=True)
