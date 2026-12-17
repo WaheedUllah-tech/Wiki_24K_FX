@@ -35,11 +35,11 @@ st.set_page_config(
     page_title="Wiki_24K_FX",
     page_icon="📈",
     layout="wide",
-    initial_sidebar_state="collapsed",
+    initial_sidebar_state="expanded",
 )
 
 # =====================================================================
-# Custom CSS - Dark Theme, Mobile Responsive
+# Custom CSS - Dark Theme, Mobile Responsive, Glassmorphic
 # =====================================================================
 
 DARK_CSS = """
@@ -48,28 +48,35 @@ DARK_CSS = """
    CSS Variables - Dark Theme
    ===================================================================== */
 :root {
-    --bg-primary: #0e1117;
-    --bg-secondary: #161b22;
-    --bg-tertiary: #21262d;
-    --bg-card: #1c2128;
-    --border-color: #30363d;
+    --bg-primary: #0a0d12;
+    --bg-secondary: #11161d;
+    --bg-tertiary: #1a2028;
+    --bg-card: #161b22;
+    --border-color: #2a3038;
+    --border-glow: #00ff7f33;
     --text-primary: #e6edf3;
     --text-secondary: #8b949e;
     --text-muted: #6e7681;
     --accent-green: #00FF7F;
     --accent-green-dim: #00cc66;
+    --accent-green-glow: #00ff7f44;
     --accent-red: #FF4444;
+    --accent-red-glow: #ff444444;
     --accent-amber: #FFB800;
+    --accent-amber-glow: #ffb80044;
     --accent-blue: #58A6FF;
     --accent-purple: #A371F7;
     --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
-    --shadow-md: 0 4px 6px rgba(0,0,0,0.4);
-    --shadow-lg: 0 10px 25px rgba(0,0,0,0.5);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.5);
+    --shadow-glow: 0 0 20px rgba(0, 255, 127, 0.15);
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 16px;
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.25s ease;
 }
 
 /* =====================================================================
@@ -113,7 +120,68 @@ code, .stCode, pre {
 }
 
 /* =====================================================================
-   Top Bar
+   Sidebar Styling
+   ===================================================================== */
+section[data-testid="stSidebar"] {
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+}
+
+section[data-testid="stSidebar"] > div {
+    padding-top: 1.5rem;
+}
+
+.sidebar-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-brand-title {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent-green);
+    letter-spacing: 0.5px;
+}
+
+.sidebar-brand-subtitle {
+    font-size: 0.7rem;
+    color: var(--accent-green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+}
+
+.sidebar-rr-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    background: var(--accent-green-glow);
+    border: 1px solid var(--border-glow);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-green);
+}
+
+.sidebar-nav-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin: 1rem 0 0.5rem 0.5rem;
+}
+
+/* =====================================================================
+   Top Bar - Clean, No Badges
    ===================================================================== */
 .top-bar {
     display: flex;
@@ -137,38 +205,17 @@ code, .stCode, pre {
     letter-spacing: 0.5px;
 }
 
-.status-indicators {
+.top-bar-status {
     display: flex;
-    gap: 1rem;
     align-items: center;
-}
-
-.status-dot {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.8rem;
+    gap: 0.75rem;
     font-family: var(--font-mono);
-    padding: 0.25rem 0.6rem;
-    border-radius: 999px;
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border-color);
-}
-
-.status-dot.online { border-color: var(--accent-green); color: var(--accent-green); }
-.status-dot.offline { border-color: var(--accent-red); color: var(--accent-red); }
-.status-dot.degraded { border-color: var(--accent-amber); color: var(--accent-amber); }
-
-.status-dot::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
 }
 
 /* =====================================================================
-   Cards & Containers
+   Cards & Containers - Glassmorphic
    ===================================================================== */
 .card {
     background: var(--bg-card);
@@ -177,6 +224,12 @@ code, .stCode, pre {
     padding: 1.25rem;
     margin-bottom: 1rem;
     box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.card:hover {
+    border-color: var(--border-glow);
+    box-shadow: var(--shadow-md), var(--shadow-glow);
 }
 
 .card-title {
@@ -192,7 +245,7 @@ code, .stCode, pre {
 }
 
 /* =====================================================================
-   Buttons
+   Buttons - Interactive
    ===================================================================== */
 .stButton > button {
     background: var(--bg-tertiary) !important;
@@ -202,13 +255,18 @@ code, .stCode, pre {
     font-family: var(--font-sans) !important;
     font-weight: 500 !important;
     padding: 0.5rem 1.25rem !important;
-    transition: all 0.2s ease !important;
+    transition: all var(--transition-fast) !important;
 }
 
 .stButton > button:hover {
     border-color: var(--accent-green) !important;
     color: var(--accent-green) !important;
     box-shadow: 0 0 15px rgba(0, 255, 127, 0.2) !important;
+    transform: translateY(-1px);
+}
+
+.stButton > button:active {
+    transform: translateY(0);
 }
 
 .stButton > button[kind="primary"] {
@@ -234,11 +292,13 @@ code, .stCode, pre {
     border: 1px solid var(--border-color) !important;
     border-radius: var(--radius-md) !important;
     color: var(--text-primary) !important;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .stSelectbox > div > div:focus-within,
 .stTextInput > div > div:focus-within,
-.stTextArea > div > div:focus-within {
+.stTextArea > div > div:focus-within,
+.stNumberInput > div > div:focus-within {
     border-color: var(--accent-green) !important;
     box-shadow: 0 0 0 2px rgba(0, 255, 127, 0.15) !important;
 }
@@ -247,6 +307,40 @@ label, .stMarkdown label {
     color: var(--text-secondary) !important;
     font-weight: 500 !important;
     font-size: 0.85rem !important;
+}
+
+/* =====================================================================
+   Radio Navigation (Sidebar)
+   ===================================================================== */
+.stRadio > div {
+    background: transparent !important;
+}
+
+.stRadio [role="radiogroup"] {
+    gap: 0.25rem !important;
+}
+
+.stRadio [role="radio"] {
+    background: var(--bg-tertiary) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 0.75rem 1rem !important;
+    margin-bottom: 0.25rem !important;
+    transition: all var(--transition-fast) !important;
+    color: var(--text-secondary) !important;
+}
+
+.stRadio [role="radio"]:hover {
+    border-color: var(--accent-green) !important;
+    color: var(--accent-green) !important;
+    background: var(--accent-green-glow) !important;
+}
+
+.stRadio [aria-checked="true"] {
+    background: var(--accent-green-glow) !important;
+    border-color: var(--accent-green) !important;
+    color: var(--accent-green) !important;
+    box-shadow: var(--shadow-glow) !important;
 }
 
 /* =====================================================================
@@ -296,7 +390,7 @@ label, .stMarkdown label {
     background: var(--bg-tertiary);
     border: 2px solid var(--border-color);
     color: var(--text-muted);
-    transition: all 0.3s ease;
+    transition: all var(--transition-normal);
 }
 
 .progress-step.active .step-circle {
@@ -326,7 +420,7 @@ label, .stMarkdown label {
 }
 
 /* =====================================================================
-   Signal Card
+   Signal Card - Glassmorphic
    ===================================================================== */
 .signal-card {
     background: var(--bg-card);
@@ -334,6 +428,12 @@ label, .stMarkdown label {
     border-radius: var(--radius-lg);
     padding: 1.5rem;
     margin: 1rem 0;
+    transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.signal-card:hover {
+    border-color: var(--border-glow);
+    box-shadow: var(--shadow-md), var(--shadow-glow);
 }
 
 .signal-card.buy { border-left: 4px solid var(--accent-green); }
@@ -384,6 +484,12 @@ label, .stMarkdown label {
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     padding: 0.75rem;
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.signal-field:hover {
+    border-color: var(--border-glow);
+    background: var(--bg-secondary);
 }
 
 .signal-field-label {
@@ -399,6 +505,11 @@ label, .stMarkdown label {
     font-size: 1rem;
     font-weight: 600;
     color: var(--text-primary);
+}
+
+.signal-field-value.null-value {
+    color: var(--text-muted);
+    font-style: italic;
 }
 
 .signal-rationale {
@@ -438,6 +549,11 @@ label, .stMarkdown label {
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     padding: 0.75rem;
+    transition: border-color var(--transition-fast);
+}
+
+.prob-bar:hover {
+    border-color: var(--border-glow);
 }
 
 .prob-bar-label {
@@ -471,185 +587,6 @@ label, .stMarkdown label {
     font-weight: 600;
     margin-top: 0.35rem;
     text-align: right;
-}
-
-/* =====================================================================
-   Tables
-   ===================================================================== */
-.dataframe {
-    font-family: var(--font-mono) !important;
-    font-size: 0.8rem !important;
-}
-
-.dataframe th {
-    background: var(--bg-tertiary) !important;
-    color: var(--text-secondary) !important;
-    font-weight: 600 !important;
-    border-bottom: 2px solid var(--border-color) !important;
-}
-
-.dataframe td {
-    border-bottom: 1px solid var(--border-color) !important;
-    color: var(--text-primary) !important;
-}
-
-.dataframe tr:hover td {
-    background: var(--bg-tertiary) !important;
-}
-
-/* =====================================================================
-   Tabs
-   ===================================================================== */
-.stTabs [data-baseweb="tab-list"] {
-    gap: 0.25rem;
-    background: var(--bg-secondary);
-    border-radius: var(--radius-md);
-    padding: 0.25rem;
-}
-
-.stTabs [data-baseweb="tab"] {
-    background: transparent !important;
-    color: var(--text-secondary) !important;
-    border-radius: var(--radius-sm) !important;
-    font-family: var(--font-sans) !important;
-    font-weight: 500 !important;
-    padding: 0.5rem 1rem !important;
-}
-
-.stTabs [aria-selected="true"] {
-    background: var(--bg-tertiary) !important;
-    color: var(--accent-green) !important;
-    box-shadow: var(--shadow-sm) !important;
-}
-
-/* =====================================================================
-   Expanders
-   ===================================================================== */
-.streamlit-expanderHeader {
-    background: var(--bg-tertiary) !important;
-    border: 1px solid var(--border-color) !important;
-    border-radius: var(--radius-md) !important;
-    color: var(--text-primary) !important;
-    font-weight: 500 !important;
-}
-
-.streamlit-expanderContent {
-    background: var(--bg-card) !important;
-    border: 1px solid var(--border-color) !important;
-    border-top: none !important;
-    border-radius: 0 0 var(--radius-md) var(--radius-md) !important;
-}
-
-/* =====================================================================
-   Mobile Responsive
-   ===================================================================== */
-@media (max-width: 768px) {
-    .main .block-container {
-        padding-left: 0.75rem;
-        padding-right: 0.75rem;
-    }
-
-    .top-bar {
-        padding: 0.5rem 0.75rem;
-        margin: -1rem -0.75rem 1rem -0.75rem;
-    }
-
-    .top-bar-title {
-        font-size: 1rem;
-    }
-
-    .status-indicators {
-        gap: 0.5rem;
-    }
-
-    .status-dot {
-        font-size: 0.7rem;
-        padding: 0.2rem 0.5rem;
-    }
-
-    .card {
-        padding: 1rem;
-    }
-
-    .signal-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .progress-step-label {
-        font-size: 0.6rem;
-    }
-
-    .step-circle {
-        width: 28px;
-        height: 28px;
-        font-size: 0.75rem;
-    }
-
-    .stTabs [data-baseweb="tab"] {
-        padding: 0.4rem 0.75rem !important;
-        font-size: 0.85rem !important;
-    }
-}
-
-@media (max-width: 480px) {
-    .signal-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .signal-meta {
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-}
-
-/* =====================================================================
-   Animations
-   ===================================================================== */
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-}
-
-@keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-.loading-spinner {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    border: 2px solid var(--border-color);
-    border-top-color: var(--accent-green);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-}
-
-.scan-animation {
-    position: relative;
-    overflow: hidden;
-}
-
-.scan-animation::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(
-        to bottom,
-        transparent 40%,
-        rgba(0, 255, 127, 0.1) 50%,
-        transparent 60%
-    );
-    animation: scan 2s linear infinite;
-    pointer-events: none;
-}
-
-@keyframes scan {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(100%); }
 }
 
 /* =====================================================================
@@ -714,6 +651,146 @@ label, .stMarkdown label {
 .checklist-item.valid {
     color: var(--accent-green);
 }
+
+/* =====================================================================
+   Tables
+   ===================================================================== */
+.dataframe {
+    font-family: var(--font-mono) !important;
+    font-size: 0.8rem !important;
+}
+
+.dataframe th {
+    background: var(--bg-tertiary) !important;
+    color: var(--text-secondary) !important;
+    font-weight: 600 !important;
+    border-bottom: 2px solid var(--border-color) !important;
+}
+
+.dataframe td {
+    border-bottom: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.dataframe tr:hover td {
+    background: var(--bg-tertiary) !important;
+}
+
+/* =====================================================================
+   Expanders
+   ===================================================================== */
+.streamlit-expanderHeader {
+    background: var(--bg-tertiary) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius-md) !important;
+    color: var(--text-primary) !important;
+    font-weight: 500 !important;
+}
+
+.streamlit-expanderContent {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border-color) !important;
+    border-top: none !important;
+    border-radius: 0 0 var(--radius-md) var(--radius-md) !important;
+}
+
+/* =====================================================================
+   Mobile Responsive
+   ===================================================================== */
+@media (max-width: 768px) {
+    .main .block-container {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    .top-bar {
+        padding: 0.5rem 0.75rem;
+        margin: -1rem -0.75rem 1rem -0.75rem;
+    }
+
+    .top-bar-title {
+        font-size: 1rem;
+    }
+
+    .card {
+        padding: 1rem;
+    }
+
+    .signal-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .progress-step-label {
+        font-size: 0.6rem;
+    }
+
+    .step-circle {
+        width: 28px;
+        height: 28px;
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .signal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .signal-meta {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}
+
+/* =====================================================================
+   Animations
+   ===================================================================== */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border-color);
+    border-top-color: var(--accent-green);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite.
+}
+
+.scan-animation {
+    position: relative;
+    overflow: hidden;
+}
+
+.scan-animation::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        to bottom,
+        transparent 40%,
+        rgba(0, 255, 127, 0.1) 50%,
+        transparent 60%
+    );
+    animation: scan 2s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes scan {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+}
 </style>
 """
 
@@ -737,6 +814,7 @@ def init_session_state():
         "scan_animation": False,
         "logs_cache": [],
         "selected_log": None,
+        "current_price": 0.0,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -803,8 +881,42 @@ def get_model():
 # Utility Functions
 # =====================================================================
 
+def calculate_atr_offset(symbol: str, timeframe: str, price: float) -> float:
+    """Calculate ATR-scaled offset based on symbol and timeframe."""
+    # Base ATR percentage for XAUUSD on H4
+    base_atr_pct = 0.0045  # ~0.45%
+    
+    # Symbol multipliers
+    symbol_multipliers = {
+        "XAUUSD": 1.0,
+        "XAGUSD": 1.2,
+        "EURUSD": 0.3,
+        "GBPUSD": 0.35,
+        "USDJPY": 0.25,
+        "USDCAD": 0.3,
+        "BTCUSD": 2.0,
+    }
+    
+    # Timeframe multipliers (relative to H4)
+    tf_multipliers = {
+        "D1": 2.0,
+        "H4": 1.0,
+        "H1": 0.5,
+        "M30": 0.35,
+        "M15": 0.25,
+        "M5": 0.15,
+        "M1": 0.08,
+    }
+    
+    symbol_mult = symbol_multipliers.get(symbol, 1.0)
+    tf_mult = tf_multipliers.get(timeframe, 1.0)
+    
+    atr_pct = base_atr_pct * symbol_mult * tf_mult
+    return price * atr_pct
+
+
 def render_top_bar():
-    """Render top status bar."""
+    """Render clean top status bar without badges."""
     model, metadata, error = get_model()
     model_loaded = model is not None
 
@@ -814,9 +926,10 @@ def render_top_bar():
     st.markdown(f"""
     <div class="top-bar">
         <div class="top-bar-title">Wiki_24K_FX</div>
-        <div class="status-indicators">
-            <span class="status-dot {model_status}">LOCAL MODEL</span>
-            <span class="status-dot {model_status}">{model_name}</span>
+        <div class="top-bar-status">
+            <span>Model: <span style="color: {'var(--accent-green)' if model_loaded else 'var(--accent-red)'}">{model_status.upper()}</span></span>
+            <span style="color: var(--text-muted);">|</span>
+            <span>{model_name}</span>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -852,9 +965,9 @@ def render_signal_card(analysis: Dict[str, Any], metadata: Dict[str, Any]):
     action = analysis.get("action", "No_Trade_Wait")
     confidence = analysis.get("confidence", 0.0)
     probabilities = analysis.get("probabilities", {})
-    entry_price = analysis.get("entry_price", 0.0)
-    stop_loss = analysis.get("stop_loss", 0.0)
-    take_profit = analysis.get("take_profit", 0.0)
+    entry_price = analysis.get("entry_price")
+    stop_loss = analysis.get("stop_loss")
+    take_profit = analysis.get("take_profit")
     risk_reward = analysis.get("risk_reward", 0.0)
     rationale = analysis.get("rationale", "No rationale provided.")
     symbol = analysis.get("symbol", "XAUUSD")
@@ -866,16 +979,30 @@ def render_signal_card(analysis: Dict[str, Any], metadata: Dict[str, Any]):
         action_class = "buy"
         trend_emoji = "📈"
         trend_text = "BULLISH"
+        prob_class = "buy"
     elif action == "Strong_Sell":
         action_label = "📉 STRONG SELL"
         action_class = "sell"
         trend_emoji = "📉"
         trend_text = "BEARISH"
+        prob_class = "sell"
     else:
         action_label = "⏸ NO TRADE / WAIT"
         action_class = "wait"
         trend_emoji = "↔️"
         trend_text = "NEUTRAL"
+        prob_class = "wait"
+
+    # Format price values - show "Enter Current Price" when null/zero
+    def fmt_price(val):
+        if val is None or val == 0:
+            return '<span class="null-value">Enter Current Price</span>'
+        return f"{val:.5f}"
+
+    entry_str = fmt_price(entry_price)
+    sl_str = fmt_price(stop_loss)
+    tp_str = fmt_price(take_profit)
+    rr_str = f"{risk_reward:.1f}" if risk_reward > 0 else "—"
 
     html = f"""
     <div class="signal-card {action_class}">
@@ -891,19 +1018,19 @@ def render_signal_card(analysis: Dict[str, Any], metadata: Dict[str, Any]):
         <div class="signal-grid">
             <div class="signal-field">
                 <div class="signal-field-label">Entry Price</div>
-                <div class="signal-field-value">{entry_price:.5f}</div>
+                <div class="signal-field-value">{entry_str}</div>
             </div>
             <div class="signal-field">
                 <div class="signal-field-label">Stop Loss</div>
-                <div class="signal-field-value">{stop_loss:.5f}</div>
+                <div class="signal-field-value">{sl_str}</div>
             </div>
             <div class="signal-field">
                 <div class="signal-field-label">Take Profit (1:3)</div>
-                <div class="signal-field-value">{take_profit:.5f}</div>
+                <div class="signal-field-value">{tp_str}</div>
             </div>
             <div class="signal-field">
                 <div class="signal-field-label">Risk:Reward</div>
-                <div class="signal-field-value">1:{risk_reward:.1f}</div>
+                <div class="signal-field-value">1:{rr_str}</div>
             </div>
             <div class="signal-field">
                 <div class="signal-field-label">Confidence</div>
@@ -925,13 +1052,18 @@ def render_signal_card(analysis: Dict[str, Any], metadata: Dict[str, Any]):
     class_names = metadata.get("class_names", ["Strong_Buy", "Strong_Sell", "No_Trade_Wait"])
     for class_name in class_names:
         prob = probabilities.get(class_name, 0.0)
-        prob_class = "buy" if "Buy" in class_name else ("sell" if "Sell" in class_name else "wait")
+        if "Buy" in class_name:
+            bar_class = "buy"
+        elif "Sell" in class_name:
+            bar_class = "sell"
+        else:
+            bar_class = "wait"
         display_name = class_name.replace("_", " ")
         html += f"""
             <div class="prob-bar">
                 <div class="prob-bar-label">{display_name}</div>
                 <div class="prob-bar-track">
-                    <div class="prob-bar-fill {prob_class}" style="width: {prob*100:.1f}%"></div>
+                    <div class="prob-bar-fill {bar_class}" style="width: {prob*100:.1f}%"></div>
                 </div>
                 <div class="prob-bar-value">{prob:.1%}</div>
             </div>
@@ -947,15 +1079,15 @@ def render_signal_card(analysis: Dict[str, Any], metadata: Dict[str, Any]):
             </div>
             <label class="checklist-item">
                 <input type="checkbox" disabled>
-                <span>Entry at {entry_price:.5f} confirmed</span>
+                <span>Entry at {entry_str} confirmed</span>
             </label>
             <label class="checklist-item">
                 <input type="checkbox" disabled>
-                <span>Stop Loss at {stop_loss:.5f} set (risk defined)</span>
+                <span>Stop Loss at {sl_str} set (risk defined)</span>
             </label>
             <label class="checklist-item">
                 <input type="checkbox" disabled>
-                <span>Take Profit at {take_profit:.5f} targets 1:3 R:R</span>
+                <span>Take Profit at {tp_str} targets 1:3 R:R</span>
             </label>
             <label class="checklist-item">
                 <input type="checkbox" disabled>
@@ -1010,8 +1142,8 @@ def preprocess_image(image: Image.Image) -> np.ndarray:
     return img_array
 
 
-def run_local_inference(image: Image.Image, symbol: str, timeframe: str) -> Dict[str, Any]:
-    """Run inference using local Keras model."""
+def run_local_inference(image: Image.Image, symbol: str, timeframe: str, current_price: float) -> Dict[str, Any]:
+    """Run inference using local Keras model with dynamic price-based levels."""
     model, metadata, error = get_model()
 
     if error:
@@ -1038,40 +1170,66 @@ def run_local_inference(image: Image.Image, symbol: str, timeframe: str) -> Dict
     action = class_names[pred_idx]
     confidence = float(probs[pred_idx])
 
-    # Calculate trade levels based on action (simplified - in production use your logic)
-    # For demo, we'll use placeholder logic. Replace with your actual level calculation.
-    current_price = 2350.0  # Placeholder - in real use, extract from chart or use ticker
-
-    if action == "Strong_Buy":
-        entry_price = current_price
-        stop_loss = current_price * 0.995  # 0.5% below
-        take_profit = current_price * 1.015  # 1.5% above (1:3 R:R)
-        risk_reward = 3.0
-        rationale = (
-            f"Model predicts Strong_Buy with {confidence:.1%} confidence. "
-            f"Bullish structure detected on {timeframe}. "
-            f"Enter near {entry_price:.2f}, SL at {stop_loss:.2f}, TP at {take_profit:.2f}."
-        )
-    elif action == "Strong_Sell":
-        entry_price = current_price
-        stop_loss = current_price * 1.005  # 0.5% above
-        take_profit = current_price * 0.985  # 1.5% below (1:3 R:R)
-        risk_reward = 3.0
-        rationale = (
-            f"Model predicts Strong_Sell with {confidence:.1%} confidence. "
-            f"Bearish structure detected on {timeframe}. "
-            f"Enter near {entry_price:.2f}, SL at {stop_loss:.2f}, TP at {take_profit:.2f}."
-        )
+    # Calculate trade levels based on current_price
+    if current_price > 0:
+        offset = calculate_atr_offset(symbol, timeframe, current_price)
+        
+        if action == "Strong_Buy":
+            entry_price = current_price
+            stop_loss = current_price - offset
+            take_profit = current_price + 3 * offset
+            risk_reward = 3.0
+            rationale = (
+                f"Model predicts Strong_Buy with {confidence:.1%} confidence. "
+                f"Bullish structure detected on {timeframe}. "
+                f"Entry at {entry_price:.2f}, SL at {stop_loss:.2f} ({offset:.2f} pts risk), "
+                f"TP at {take_profit:.2f} ({3*offset:.2f} pts reward) — strict 1:3 R:R."
+            )
+        elif action == "Strong_Sell":
+            entry_price = current_price
+            stop_loss = current_price + offset
+            take_profit = current_price - 3 * offset
+            risk_reward = 3.0
+            rationale = (
+                f"Model predicts Strong_Sell with {confidence:.1%} confidence. "
+                f"Bearish structure detected on {timeframe}. "
+                f"Entry at {entry_price:.2f}, SL at {stop_loss:.2f} ({offset:.2f} pts risk), "
+                f"TP at {take_profit:.2f} ({3*offset:.2f} pts reward) — strict 1:3 R:R."
+            )
+        else:
+            entry_price = None
+            stop_loss = None
+            take_profit = None
+            risk_reward = 0.0
+            rationale = (
+                f"Model predicts No_Trade_Wait with {confidence:.1%} confidence. "
+                f"No clear directional bias on {timeframe}. "
+                f"Wait for clearer setup or lower timeframe confirmation."
+            )
     else:
-        entry_price = current_price
-        stop_loss = current_price
-        take_profit = current_price
+        # Price not entered - all levels null
+        entry_price = None
+        stop_loss = None
+        take_profit = None
         risk_reward = 0.0
-        rationale = (
-            f"Model predicts No_Trade_Wait with {confidence:.1%} confidence. "
-            f"No clear directional bias on {timeframe}. "
-            f"Wait for clearer setup or lower timeframe confirmation."
-        )
+        if action == "Strong_Buy":
+            rationale = (
+                f"Model predicts Strong_Buy with {confidence:.1%} confidence. "
+                f"Bullish structure detected on {timeframe}. "
+                f"Enter Current Market Price to calculate 1:3 R:R levels."
+            )
+        elif action == "Strong_Sell":
+            rationale = (
+                f"Model predicts Strong_Sell with {confidence:.1%} confidence. "
+                f"Bearish structure detected on {timeframe}. "
+                f"Enter Current Market Price to calculate 1:3 R:R levels."
+            )
+        else:
+            rationale = (
+                f"Model predicts No_Trade_Wait with {confidence:.1%} confidence. "
+                f"No clear directional bias on {timeframe}. "
+                f"Wait for clearer setup or lower timeframe confirmation."
+            )
 
     return {
         "action": action,
@@ -1117,6 +1275,108 @@ def fetch_logs(limit=100, symbol=None, action=None, min_confidence=0.0):
     return logs
 
 
+def log_analysis(analysis: Dict[str, Any]):
+    """Save analysis to local logs."""
+    logs_dir = Path("analysis_logs")
+    logs_dir.mkdir(exist_ok=True)
+
+    log_entry = {
+        "log_id": f"{datetime.utcnow().strftime('%Y-%m-%dT%H-%M-%S')}_{os.urandom(4).hex()}",
+        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "symbol": analysis["symbol"],
+        "timeframe": analysis["timeframe"],
+        "model": analysis["model_name"],
+        "action": analysis["action"].lower().replace("_", ""),
+        "entry_price": analysis["entry_price"],
+        "stop_loss": analysis["stop_loss"],
+        "take_profit": analysis["take_profit"],
+        "risk_reward": analysis["risk_reward"],
+        "confidence": analysis["confidence"],
+        "probabilities": analysis["probabilities"],
+        "rationale": analysis["rationale"],
+    }
+
+    log_file = logs_dir / f"{log_entry['log_id']}.json"
+    with open(log_file, "w") as f:
+        json.dump(log_entry, f, indent=2)
+
+
+def render_json_output(analysis: Dict[str, Any]):
+    """Render structured JSON output block for copy-paste."""
+    signal_payload = {
+        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "symbol": analysis.get("symbol", "XAUUSD"),
+        "timeframe": analysis.get("timeframe", "H4"),
+        "action": analysis.get("action", "No_Trade_Wait"),
+        "confidence_pct": round(analysis.get("confidence", 0.0) * 100, 1),
+        "entry_price": analysis.get("entry_price"),
+        "stop_loss": analysis.get("stop_loss"),
+        "take_profit": analysis.get("take_profit"),
+        "risk_reward": "1:3",
+        "probabilities": analysis.get("probabilities", {}),
+    }
+    
+    json_str = json.dumps(signal_payload, indent=2)
+    st.code(json_str, language="json")
+    
+    # Copy button hint
+    st.caption("💡 Click the copy icon (top-right of code block) to copy JSON for MT5 EA")
+
+
+# =====================================================================
+# Sidebar Navigation
+# =====================================================================
+
+def render_sidebar():
+    """Render left sidebar with navigation and branding."""
+    with st.sidebar:
+        # Branding
+        st.markdown("""
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-title">Wiki_24K_FX</div>
+            <div class="sidebar-brand-subtitle">Local Keras Vision</div>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # 1:3 R:R Status
+        st.markdown("""
+        <div class="sidebar-rr-status">
+            ✅ 1:3 Risk-to-Reward Active
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown('<div class="sidebar-nav-label">Navigation</div>', unsafe_allow_html=True)
+        
+        # Navigation radio
+        nav = st.radio(
+            "Navigation",
+            options=[
+                "📈 Live Analyzer",
+                "📜 Signal History",
+                "📤 JSON/CSV Exporter & MT5",
+            ],
+            label_visibility="collapsed",
+            key="nav_radio",
+        )
+        
+        # Model status in sidebar
+        st.divider()
+        model, metadata, error = get_model()
+        if model:
+            st.success("✅ Model Loaded")
+            st.caption(f"{metadata.get('model_name', 'Wiki Apex Chart Model')}")
+        else:
+            st.error("❌ Model Not Loaded")
+            if error:
+                st.caption(error)
+        
+        # Current price display in sidebar
+        if st.session_state.current_price > 0:
+            st.info(f"📊 Current Price: {st.session_state.current_price:.2f}")
+        
+        return nav
+
+
 # =====================================================================
 # Tab 1: Live Chart Analyzer
 # =====================================================================
@@ -1132,8 +1392,8 @@ def tab_live_analyzer():
         st.code("models/\n  ├── wiki_apex_chart_model.keras\n  └── model_metadata.json")
         st.markdown("---")
 
-    # Symbol & Timeframe Selectors
-    col1, col2, col3 = st.columns([2, 1, 1])
+    # Symbol, Timeframe & Current Price Selectors
+    col1, col2, col3 = st.columns([2, 1, 2])
     with col1:
         symbol = st.selectbox(
             "Symbol",
@@ -1148,7 +1408,21 @@ def tab_live_analyzer():
             index=1,  # Default H4
         )
     with col3:
-        st.markdown("<br>", unsafe_allow_html=True)
+        current_price = st.number_input(
+            "Current Market Price",
+            min_value=0.0,
+            value=st.session_state.current_price,
+            step=0.10,
+            format="%.2f",
+            help="Enter current market price to calculate 1:3 R:R levels (0 = levels will be null)"
+        )
+        # Update session state
+        if current_price != st.session_state.current_price:
+            st.session_state.current_price = current_price
+
+    # Show model status
+    col_status1, col_status2 = st.columns([3, 1])
+    with col_status2:
         if model:
             st.success("✅ Model Ready")
         else:
@@ -1201,11 +1475,15 @@ def tab_live_analyzer():
             use_container_width=True,
         ):
             if input_image and model:
-                run_analysis(input_image, symbol, timeframe)
+                run_analysis(input_image, symbol, timeframe, current_price)
 
         # Results
         if st.session_state.analysis_result:
             render_signal_card(st.session_state.analysis_result, metadata or {})
+            
+            # JSON Output Block
+            st.markdown('<div class="card-title">📋 Structured JSON Output</div>', unsafe_allow_html=True)
+            render_json_output(st.session_state.analysis_result)
 
         if st.session_state.analysis_error:
             st.error(f"❌ Analysis failed: {st.session_state.analysis_error}")
@@ -1219,7 +1497,7 @@ def tab_live_analyzer():
                 st.rerun()
 
 
-def run_analysis(image: Image.Image, symbol: str, timeframe: str):
+def run_analysis(image: Image.Image, symbol: str, timeframe: str, current_price: float):
     """Run chart analysis using local model."""
     st.session_state.analysis_in_progress = True
     st.session_state.analysis_error = None
@@ -1235,8 +1513,8 @@ def run_analysis(image: Image.Image, symbol: str, timeframe: str):
         # Step 3: Model inference
         st.session_state.progress_step = 2
 
-        # Run local inference
-        analysis = run_local_inference(image, symbol, timeframe)
+        # Run local inference with current_price
+        analysis = run_local_inference(image, symbol, timeframe, current_price)
 
         # Step 4: Signal output
         st.session_state.progress_step = 3
@@ -1254,32 +1532,6 @@ def run_analysis(image: Image.Image, symbol: str, timeframe: str):
         st.session_state.analysis_error = str(e)
         st.session_state.analysis_in_progress = False
         st.rerun()
-
-
-def log_analysis(analysis: Dict[str, Any]):
-    """Save analysis to local logs."""
-    logs_dir = Path("analysis_logs")
-    logs_dir.mkdir(exist_ok=True)
-
-    log_entry = {
-        "log_id": f"{datetime.utcnow().strftime('%Y-%m-%dT%H-%M-%S')}_{os.urandom(4).hex()}",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
-        "symbol": analysis["symbol"],
-        "timeframe": analysis["timeframe"],
-        "model": analysis["model_name"],
-        "action": analysis["action"].lower().replace("_", ""),
-        "entry_price": analysis["entry_price"],
-        "stop_loss": analysis["stop_loss"],
-        "take_profit": analysis["take_profit"],
-        "risk_reward": analysis["risk_reward"],
-        "confidence": analysis["confidence"],
-        "probabilities": analysis["probabilities"],
-        "rationale": analysis["rationale"],
-    }
-
-    log_file = logs_dir / f"{log_entry['log_id']}.json"
-    with open(log_file, "w") as f:
-        json.dump(log_entry, f, indent=2)
 
 
 # =====================================================================
@@ -1324,6 +1576,9 @@ def tab_signal_history():
     # Prepare dataframe
     rows = []
     for log in logs:
+        entry_price = log.get('entry_price', 0)
+        stop_loss = log.get('stop_loss', 0)
+        take_profit = log.get('take_profit', 0)
         rows.append({
             "Log ID": log.get("log_id", "")[:20],
             "Time": log.get("timestamp", "")[:19].replace("T", " "),
@@ -1331,10 +1586,10 @@ def tab_signal_history():
             "TF": log.get("timeframe", ""),
             "Model": log.get("model", "")[:30],
             "Action": log.get("action", "").upper(),
-            "Entry": f"{log.get('entry_price', 0):.5f}",
-            "SL": f"{log.get('stop_loss', 0):.5f}",
-            "TP": f"{log.get('take_profit', 0):.5f}",
-            "R:R": f"{log.get('risk_reward', 0):.2f}",
+            "Entry": f"{entry_price:.5f}" if entry_price else "—",
+            "SL": f"{stop_loss:.5f}" if stop_loss else "—",
+            "TP": f"{take_profit:.5f}" if take_profit else "—",
+            "R:R": f"{log.get('risk_reward', 0):.2f}" if log.get('risk_reward', 0) > 0 else "—",
             "Conf": f"{log.get('confidence', 0):.0%}",
         })
 
@@ -1364,8 +1619,8 @@ def tab_signal_history():
             hole=0.4,
         )
         fig.update_layout(
-            paper_bgcolor="#0e1117",
-            plot_bgcolor="#0e1117",
+            paper_bgcolor="#0a0d12",
+            plot_bgcolor="#0a0d12",
             font_color="#e6edf3",
             showlegend=True,
             margin=dict(t=0, b=0, l=0, r=0),
@@ -1526,64 +1781,64 @@ def tab_json_exporter():
     st.markdown('<div class="card-title">🔌 MT5 Bridge Integration</div>', unsafe_allow_html=True)
 
     st.markdown("""
-    ### File-based Export (Local)
-    - JSON: `./exports/signals_YYYYMMDD_HHMMSS.json`
-    - CSV: `./exports/signals_YYYYMMDD_HHMMSS.csv`
+### File-based Export (Local)
+- JSON: `./exports/signals_YYYYMMDD_HHMMSS.json`
+- CSV: `./exports/signals_YYYYMMDD_HHMMSS.csv`
 
-    ### JSON Signal Schema
-    ```json
-    {
-      "log_id": "2024-01-15T10-30-00_abc12345",
-      "symbol": "XAUUSD",
-      "timeframe": "H4",
-      "model": "Wiki Apex Chart Model",
-      "timestamp": "2024-01-15T10:30:00Z",
-      "action": "strongbuy",
-      "entry_price": 2350.25,
-      "stop_loss": 2345.00,
-      "take_profit": 2360.00,
-      "risk_reward": 3.0,
-      "confidence": 0.82,
-      "probabilities": {
-        "Strong_Buy": 0.82,
-        "Strong_Sell": 0.10,
-        "No_Trade_Wait": 0.08
-      },
-      "rationale": "Model predicts Strong_Buy with 82% confidence..."
-    }
-    ```
+### JSON Signal Schema
+```json
+{
+  "log_id": "2024-01-15T10-30-00_abc12345",
+  "symbol": "XAUUSD",
+  "timeframe": "H4",
+  "model": "Wiki Apex Chart Model",
+  "timestamp": "2024-01-15T10:30:00Z",
+  "action": "strongbuy",
+  "entry_price": 2350.25,
+  "stop_loss": 2345.00,
+  "take_profit": 2360.00,
+  "risk_reward": 3.0,
+  "confidence": 0.82,
+  "probabilities": {
+    "Strong_Buy": 0.82,
+    "Strong_Sell": 0.10,
+    "No_Trade_Wait": 0.08
+  },
+  "rationale": "Model predicts Strong_Buy with 82% confidence..."
+}
+```
 
-    ### MQL5 Integration Example
-    ```cpp
-    // Wiki_24K_FX Signal Consumer (File-based)
-    #include <Json.mqh>
+### MQL5 Integration Example
+```cpp
+// Wiki_24K_FX Signal Consumer (File-based)
+#include <Json.mqh>
 
-    struct Signal {
-        string symbol;
-        string timeframe;
-        ENUM_ORDER_TYPE action;  // ORDER_TYPE_BUY / ORDER_TYPE_SELL
-        double entry_price;
-        double stop_loss;
-        double take_profit;
-        double risk_reward;
-        double confidence;
-        datetime timestamp;
-    };
+struct Signal {
+    string symbol;
+    string timeframe;
+    ENUM_ORDER_TYPE action;  // ORDER_TYPE_BUY / ORDER_TYPE_SELL
+    double entry_price;
+    double stop_loss;
+    double take_profit;
+    double risk_reward;
+    double confidence;
+    datetime timestamp;
+};
 
-    void FetchSignalsFromFile() {
-        string filePath = TerminalInfoString(TERMINAL_DATA_PATH) + "\\MQL5\\Files\\signals_latest.json";
-        int handle = FileOpen(filePath, FILE_READ | FILE_TXT | FILE_ANSI);
-        if (handle != INVALID_HANDLE) {
-            string content = FileReadString(handle, FileSize(handle));
-            FileClose(handle);
+void FetchSignalsFromFile() {
+    string filePath = TerminalInfoString(TERMINAL_DATA_PATH) + "\\\\MQL5\\\\Files\\\\signals_latest.json";
+    int handle = FileOpen(filePath, FILE_READ | FILE_TXT | FILE_ANSI);
+    if (handle != INVALID_HANDLE) {
+        string content = FileReadString(handle, FileSize(handle));
+        FileClose(handle);
 
-            CJsonParser parser;
-            if (parser.Parse(content)) {
-                // Parse signals array and execute trades
-            }
+        CJsonParser parser;
+        if (parser.Parse(content)) {
+            // Parse signals array and execute trades
         }
     }
-    ```
+}
+```
     """)
 
 
@@ -1600,23 +1855,18 @@ def main():
         with st.spinner("Loading local Keras model..."):
             get_model()
 
-    # Top bar
+    # Render sidebar navigation
+    nav = render_sidebar()
+
+    # Top bar (clean, no badges)
     render_top_bar()
 
-    # Tabs
-    tabs = st.tabs([
-        "📈 Live Analyzer",
-        "📜 Signal History",
-        "📤 JSON/CSV Exporter & MT5",
-    ])
-
-    with tabs[0]:
+    # Route to selected tab
+    if nav == "📈 Live Analyzer":
         tab_live_analyzer()
-
-    with tabs[1]:
+    elif nav == "📜 Signal History":
         tab_signal_history()
-
-    with tabs[2]:
+    elif nav == "📤 JSON/CSV Exporter & MT5":
         tab_json_exporter()
 
     # Footer
